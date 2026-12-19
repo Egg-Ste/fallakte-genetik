@@ -82,6 +82,10 @@ function speakTTS(key, el){
     });
   },450);
 }
+function bindVoices(root){
+  $$("[data-speak]",root).forEach(b=>b.onclick=()=>speak(b.dataset.speak,b.closest(".voice")));
+  $$("[data-tr]",root).forEach(b=>b.onclick=()=>{ const t=b.nextElementSibling; t.classList.toggle("hidden"); b.textContent=t.classList.contains("hidden")?"📝 Abschrift anzeigen":"📝 Abschrift ausblenden"; });
+}
 function voiceCard(key){
   const a=AUDIO[key]; const bars=Array.from({length:38},(_,i)=>`<i style="height:${20+Math.round(70*Math.abs(Math.sin(i*1.7+key.length)))}%;animation-delay:${(i%7)*.08}s"></i>`).join("");
   return `<div class="voice" data-key="${key}">
@@ -280,8 +284,7 @@ function renderBoard(){
 function page(id, inner){
   $("#app").innerHTML=`<div class="wrap">${header()}<a class="btn ghost sm back" href="#board">← zurück zur Übersicht</a>
   <div class="sheet tab" data-tab="${MODS[id].ic} ${MODS[id].t.toUpperCase()}">${inner}</div></div>`;
-  $$("[data-speak]").forEach(b=>b.onclick=()=>speak(b.dataset.speak,b.closest(".voice")));
-  $$("[data-tr]").forEach(b=>b.onclick=()=>{ const t=b.nextElementSibling; t.classList.toggle("hidden"); b.textContent=t.classList.contains("hidden")?"📝 Abschrift anzeigen":"📝 Abschrift ausblenden"; });
+  bindVoices(document);
   window.scrollTo(0,0);
 }
 
@@ -301,7 +304,7 @@ function renderBriefing(){
 
 function renderZeugen(){
   page("zeugen",`${taskBox(["<b>Hört</b> alle Sprachnachrichten <b>an</b> (Abschrift bei Bedarf).","<b>Analysiert</b> sie auf Hinweise, die mit Genetik zu tun haben.","<b>Beantwortet</b> die Fragen."])}
-  <div class="voicelist">${["lindner","sani","mailbox","brandt","wendt","hoffmann","petersen"].map(voiceCard).join("")}</div>
+  <div class="voicelist">${["lindner","sani","mailbox","brandt","wendt","hoffmann","petersen","parkhaus"].map(voiceCard).join("")}</div>
   <h2 style="margin-top:18px">Auswertung</h2>${qHTML("zeugen",Q.zeugen)}${successBox("zeugen")}
   ${hints(["Achtet darauf, was der Mann im Saniraum <b>sagt</b> und was er <b>tatsächlich nimmt</b>.","Die Gene für die Rot- und Grün-Rezeptoren (Opsine) liegen auf dem X-Chromosom. Ein rezessives Allel wirkt sich bei Männern immer aus, bei Frauen nur, wenn es auf beiden X-Chromosomen vorliegt."])}
   ${sprinter("<b>Erklärt</b> schriftlich, warum ein rot-grün-sehschwacher Vater das Merkmal <b>nie</b> an seinen Sohn, aber immer das Allel an seine Töchter weitergibt. Nutzt ein Kreuzungsschema.")}`);
@@ -315,6 +318,7 @@ function renderSeq(){
   const slots = Array.from({length:n},(_,i)=>{ const b=inp[i]; return `<button class="slot ${b?"base b-"+b:""} ${i===cur&&!done?"cur":""}" data-slot="${i}">${b||""}</button>`; }).join("");
   const cmpRow=(name,seq)=>`<div class="cmp"><span class="nm">${name}</span>${[...seq].map((c,i)=>`<span class="c ${c===DNA.tatort[i]?"same":"diff"}">${c}</span>`).join("")}</div>`;
   page("seq",`${taskBox(["<b>Ergänzt</b> zum DNA-Einzelstrang aus der Blutspur den komplementären Gegenstrang (Feld antippen, Base wählen).","<b>Vergleicht</b> die ergänzte Tatort-Sequenz mit den Referenzproben der Verdächtigen.","<b>Beurteilt</b> das Ergebnis."])}
+  <div class="voicelist" style="margin-bottom:10px">${voiceCard("labor1")}</div>
   <p class="small">Probe ①: Blut an der Glasscherbe. Leon Petersen hat keine Probe abgegeben.</p>
   <div class="dna">
     <div class="strand"><span class="end"></span>${[...M].map(b=>`<span class="base b-${b}">${b}</span>`).join("")}<span class="end"></span></div>
@@ -363,6 +367,7 @@ function renderGel(){
   const G=S.gel; const ready=["M","T","A","B","D"].every(x=>G.loaded.includes(x));
   const lanes=G.loaded.map(id=>{const s=GEL_SAMPLES.find(x=>x.id===id); return {label:s.label,bands:s.bands,marker:s.marker,color:s.color};});
   page("gel",`${taskBox(["<b>Ladet</b> den Marker, die Tatortprobe und alle vorhandenen Referenzproben in die Taschen des Gels (Probe antippen).","<b>Entscheidet</b>, wie das Gel gepolt sein muss, und startet die Elektrophorese.","<b>Wertet</b> das Bandenmuster <b>aus</b> und beantwortet die Fragen."])}
+  <div class="voicelist" style="margin:8px 0">${voiceCard("labor2")}</div>
   <details class="help" style="margin:6px 0" ${G.ran?"":"open"}><summary class="btn sm">ℹ️ Erklärkarte: Wie funktioniert ein genetischer Fingerabdruck? (eigener Text)</summary><div style="margin-top:8px">${gelErklaerung()}</div></details>
   <div class="gelwrap">
     <div class="samples">${GEL_SAMPLES.map(s=>`<button class="tube ${G.loaded.includes(s.id)?"loaded":""} ${s.bands?"":"no"}" data-sample="${s.id}"><span class="tb"></span><span><b>${s.label}</b><br><span class="small">${s.desc}</span></span></button>`).join("")}</div>
@@ -411,6 +416,7 @@ function renderAussen(){
   }).join("");
   page("aussen",`${MODE==="vorort"?taskBox(["Immer nur <b>zwei Personen</b> eures Teams gehen los, der Rest arbeitet im Labor weiter.","Haltet eure <b>Reihenfolge</b> ein – andere Teams sind zu anderen Zeiten an den Fundorten.","Leise im Flur, Aushänge <b>nicht abnehmen</b>, nur fotografieren.","<b>Wertet</b> die Fundstücke <b>aus</b> und beantwortet die Fragen."]):taskBox(["<b>Wertet</b> die drei Asservate vom Fluchtweg des Täters <b>aus</b>.","<b>Beantwortet</b> zu jedem Asservat die Fragen."])}
   ${MODE==="vorort"?`<div class="route">${route().map((o,i)=>`<div class="stop ${S.solved[o]?"done":nextStop()===o&&outsideOpen()?"cur":arrived(o)?"done":"locked"}"><div class="n">STATION ${i+1}</div><b>${ORTE[o].ic} ${ORTE[o].name}</b><div class="small">${esc(ORTE[o].wo)}</div></div>`).join("")}</div>`:""}
+  <div class="voicelist" style="margin:8px 0">${voiceCard("hund")}</div>
   ${blocks}
   ${hints(["<b>Blutgruppen:</b> Schreibt für jede unklare Person die möglichen Allele der Eltern auf und kombiniert sie. <b>Karyogramm:</b> Erst die Paare zählen, dann ×2, X und Y einzeln. <b>Stammbaum:</b> Ein Vater gibt seinem Sohn immer das Y-Chromosom.","<b>Blut:</b> Mutter A (AA oder A0) × Vater B (BB oder B0) → AB ist möglich. Mutter A × Vater 0 (00) → nur A oder 0. <b>Stammbaum:</b> Leons Großvater ist betroffen (XᵃY) und gibt sein X an jede Tochter → Leons Mutter ist sicher XᴬXᵃ. Leon bekommt von ihr mit je 50 % Xᴬ oder Xᵃ."])}
   ${sprinter("<b>Beschreibt</b>, wie das Karyogramm einer Person mit Trisomie 21 aussehen würde, und <b>erklärt</b>, wie es durch einen Fehler in der Meiose zu dieser Genommutation kommen kann.")}`);
@@ -424,7 +430,7 @@ function renderBeschluss(){
   const B=S.beschluss||{};
   page("beschluss",`<p>Leon Petersen verweigert eine DNA-Probe. Gegen den Willen einer Person darf eine Probe nur untersucht werden, wenn ein Gericht es anordnet. Dafür braucht ihr einen <b>begründeten Tatverdacht</b>.</p>
   ${taskBox(["<b>Wählt</b> die Person, gegen die ihr den Beschluss beantragt.","<b>Begründet</b> den Verdacht mit mindestens <b>zwei</b> genetischen Befunden aus euren Ermittlungen (mind. 3 Sätze).","Wenn der Beschluss erteilt ist: Holt <b>Asservat 7</b>"+(MODE==="vorort"?" am Pult eurer Lehrkraft.":".")])}
-  ${B.ok?`<div class="success"><span class="stamp green">BESCHLUSS ERTEILT</span><div>Die Untersuchung des Kaffeebechers von Leon Petersen ist angeordnet. ${MODE==="vorort"?"Holt das Asservat am <b>Pult</b> und gebt den Code bei „Asservat 7“ ein.":"Öffnet „Asservat 7“."}</div></div><p><b>Eure Begründung:</b><br><i>${esc(B.text)}</i></p>`:`
+  ${B.ok?`<div class="voicelist" style="margin:8px 0">${voiceCard("richterOk")}</div><div class="success"><span class="stamp green">BESCHLUSS ERTEILT</span><div>Die Untersuchung des Kaffeebechers von Leon Petersen ist angeordnet. ${MODE==="vorort"?"Holt das Asservat am <b>Pult</b> und gebt den Code bei „Asservat 7“ ein.":"Öffnet „Asservat 7“."}</div></div><p><b>Eure Begründung:</b><br><i>${esc(B.text)}</i></p>`:`
   <h3>Antrag gegen:</h3><div class="opts" id="who">${VERDAECHTIGE.map(v=>`<button class="opt ${B.who===v.id?"sel":""}" data-who="${v.id}"><span class="box"></span><span>${v.id} · ${v.name}</span></button>`).join("")}</div>
   <h3>Begründung</h3><textarea class="txt" id="why" placeholder="Wir beantragen …, weil …">${esc(B.draft||"")}</textarea>
   <div class="formul" style="margin-top:8px"><b>Formulierungshilfe:</b> „Der Befund … zeigt, dass … Daraus folgt … Zusammen mit … ergibt sich …“</div>
@@ -439,8 +445,8 @@ function renderBeschluss(){
     if(!who){ toast("Wählt zuerst eine Person."); return; }
     if(text.length<90){ sndNo(); u.innerHTML=`<div class="qbox bad"><b>Abgelehnt.</b> Die Begründung ist zu knapp. Das Gericht braucht mindestens zwei Befunde und eine Schlussfolgerung (mind. 3 Sätze).</div>`; return; }
     const reasons={A:"Das Karyogramm der Haarwurzel zeigt die Gonosomen XY – prüft, ob die Spur zu dieser Person passen kann.",B:"Prüft die Blutgruppe dieser Person und das Ergebnis der Gelelektrophorese.",D:"Prüft, welche Blutgruppen bei den Eltern dieser Person überhaupt möglich sind."};
-    if(who!=="C"){ sndNo(); S.beschluss={draft:text,who}; save(); u.innerHTML=`<div class="qbox bad"><b>Antrag abgelehnt.</b> Ein Befund spricht gegen diese Person. ${reasons[who]}</div>`; return; }
-    S.beschluss={ok:true,who,text,t:Date.now()}; save(); sndOk(); renderBeschluss();
+    if(who!=="C"){ sndNo(); S.beschluss={draft:text,who}; save(); u.innerHTML=`<div class="qbox bad"><b>Antrag abgelehnt.</b> Ein Befund spricht gegen diese Person. ${reasons[who]}</div><div class="voicelist">${voiceCard("richterNein")}</div>`; bindVoices(u); speak("richterNein",$(".voice",u)); return; }
+    S.beschluss={ok:true,who,text,t:Date.now()}; save(); sndOk(); renderBeschluss(); setTimeout(()=>speak("richterOk",$('.voice[data-key="richterOk"]')),600);
   };
 }
 
@@ -449,6 +455,7 @@ function renderPult(){
   const lanes=[{label:"Marker",bands:GEL.marker,marker:true,color:"#9be7ff"},{label:"Tatort",bands:GEL.tatort,color:"#ffe36e"},{label:"C",bands:GEL.C}];
   page("pult",`<p><b>Asservat 7:</b> Kaffeebecher, den Leon Petersen beim Empfang benutzt hat – sichergestellt mit richterlichem Beschluss. Aus den Mundschleimhautzellen am Becherrand wurde DNA gewonnen.</p>
   ${open?`${taskBox(["<b>Vergleicht</b> das Bandenmuster und die Sequenz mit der Tatortspur.","<b>Beurteilt</b> die Beweiskraft."])}
+    <div class="voicelist" style="margin:8px 0">${voiceCard("treffer")}</div>
     <div class="two"><div class="gelbox">${gelSVG(lanes,1)}</div><div>
       <h3>Sequenz aus Labor 1</h3>
       <div class="dna"><div class="cmp"><span class="nm">Tatort</span>${[...DNA.tatort].map(c=>`<span class="c same">${c}</span>`).join("")}</div><div class="cmp"><span class="nm">C · Petersen</span>${[...DNA.leon].map((c,i)=>`<span class="c ${c===DNA.tatort[i]?"same":"diff"}">${c}</span>`).join("")}</div></div>
@@ -478,6 +485,7 @@ function renderAbschluss(){
     const mins=S.start?Math.round((F.t-S.start)/60000):null;
     page("abschluss",`<div style="text-align:center;padding:10px"><span class="stamp green" style="font-size:2rem">FALL GELÖST</span>
       <h1 style="margin-top:20px">Täter: Leon Petersen</h1><p>Team ${team().n} ${team().sym}${mins?` · Ermittlungsdauer: ${mins} Minuten`:""}</p></div>
+      <div class="voicelist" style="margin:8px 0">${voiceCard("finale")}</div>
       ${stundenfrage()}<p><b>Eure Antwort:</b><br><i>${esc(F.antwort)}</i></p><p><b>Eure Stellungnahme zur DNA-Datenbank:</b><br><i>${esc(F.bewertung||"– (im Plenum)")}</i></p>
       <p class="small muted">Haltet euch bereit, eure Beweiskette im Plenum vorzustellen.</p>`);
     return;
@@ -499,7 +507,7 @@ function renderAbschluss(){
     if(wrong){ sndNo(); fb.innerHTML=`<div class="qbox bad">${wrong} Zuordnung(en) stimmen noch nicht (rot markiert).</div>`; return; }
     if(a.taeter!=="C"){ sndNo(); fb.innerHTML=`<div class="qbox bad">Die Beweiskette passt nicht zu dieser Person.</div>`; return; }
     if((a.antwort||"").trim().length<60){ sndNo(); fb.innerHTML=`<div class="qbox bad">Die Antwort auf die Stundenfrage ist noch zu kurz (2–3 Sätze).</div>`; return; }
-    S.final={t:Date.now(),antwort:a.antwort,bewertung:a.bewertung}; save(); sndOk(); setTimeout(sndOk,350); renderAbschluss();
+    S.final={t:Date.now(),antwort:a.antwort,bewertung:a.bewertung}; save(); sndOk(); setTimeout(sndOk,350); renderAbschluss(); setTimeout(()=>speak("finale",$('.voice[data-key="finale"]')),700);
   };
 }
 
@@ -557,7 +565,7 @@ function renderBeamer(){
   $("#bsnd").onclick=()=>{ sndAlarm(); setTimeout(sndGlass,1900); };
   $("#sfbtn").onclick=()=>{ $("#sfq").innerHTML=FALL.stundenfrage; };
   const show=()=>{ const m=Math.floor(timerLeft/60), s=timerLeft%60; $("#tm").textContent=`${m}:${String(s).padStart(2,"0")}`; $("#tm").style.color=timerLeft<=300?"#ff8a7a":"#ffe9a8"; };
-  $("#tstart").onclick=()=>{ ac(); timerRun=!timerRun; clearInterval(timerI); if(timerRun) timerI=setInterval(()=>{ if(timerLeft>0){timerLeft--; show(); if(timerLeft===300) sndAlarm(); if(timerLeft===0) sndAlarm();} },1000); };
+  $("#tstart").onclick=()=>{ ac(); timerRun=!timerRun; clearInterval(timerI); if(timerRun) timerI=setInterval(()=>{ if(timerLeft>0){timerLeft--; show(); if(timerLeft===300) speak("warn5"); if(timerLeft===0){ sndAlarm(); setTimeout(()=>speak("ende"),1900);} } },1000); };
   $$("[data-tset]").forEach(b=>b.onclick=()=>{ timerLeft=+b.dataset.tset*60; show(); });
   show();
 }

@@ -48,7 +48,27 @@ const AUDIO = {
   brandt:{who:"Dr. Jana Brandt",meta:"Vernehmung · Verdächtige A",voice:"f",pitch:1.0,rate:1.0,
     text:"Ich war bis acht Uhr in der Aula und habe die Eröffnungsrede gehalten. Ich bin Restauratorin, ich unterscheide jeden Farbton, das ist mein Beruf. Herr Petersen hat mich seit Wochen bedrängt, ihm den Bogen zu verkaufen."},
   petersen:{who:"Leon Petersen",meta:"Vernehmung · Verdächtiger C",voice:"m",pitch:0.7,rate:0.92,
-    text:"Ohne meinen Anwalt sage ich gar nichts. Ich war den ganzen Abend am Buffet. Der Verband am Finger? Ein Sektglas. Und eine Speichelprobe bekommen Sie von mir ganz bestimmt nicht."}
+    text:"Ohne meinen Anwalt sage ich gar nichts. Ich war den ganzen Abend am Buffet. Der Verband am Finger? Ein Sektglas. Und eine Speichelprobe bekommen Sie von mir ganz bestimmt nicht."},
+  parkhaus:{who:"Parkhaus Schulzentrum",meta:"Zeuge · Telefonnotiz · Parkhaus-Aufsicht",voice:"m",pitch:1.0,rate:1.0,
+    text:"Schneider, Parkhaus am Schulzentrum. Sie hatten nach dem Transporter von Herrn Wendt gefragt. Ich hab im System nachgeschaut: Der Wagen ist um 19 Uhr 33 rausgefahren. Mit Kennzeichen und Foto von der Schranke. Das kann ich Ihnen gern ausdrucken."},
+  labor1:{who:"DNA-Labor",meta:"Sprachnachricht · Labor der Spurensicherung",voice:"f",pitch:1.0,rate:1.0,
+    text:"Hallo Team, hier das DNA-Labor. Aus der Blutspur an der Scherbe konnten wir einen Einzelstrang eines kurzen DNA-Abschnitts lesen. Ergänzt bitte den Gegenstrang. A passt zu T, G passt zu C. Danach vergleicht ihr ihn mit den Proben der drei Verdächtigen, die freiwillig mitgemacht haben. Aber Vorsicht: Ein kurzer Abschnitt allein ist noch kein Beweis."},
+  labor2:{who:"DNA-Labor",meta:"Sprachnachricht · So funktioniert der genetische Fingerabdruck",voice:"f",pitch:1.0,rate:0.95,
+    text:"Jetzt wird es spannend: der genetische Fingerabdruck. Wir haben bei allen Proben dieselben drei DNA-Abschnitte vervielfältigt. Diese Abschnitte sind bei jedem Menschen unterschiedlich lang. Die Proben kommen in die Taschen des Gels. Dann schalten wir den Strom ein. DNA ist negativ geladen und wandert deshalb zum Pluspol. Kurze Stücke kommen durch das Gel schneller voran als lange. Am Ende vergleicht ihr die Banden. Nur wenn alle Banden auf derselben Höhe liegen wie bei der Tatortspur, passt die Probe."},
+  hund:{who:"Hundestaffel",meta:"Funkspruch · 20:05 Uhr",voice:"m",pitch:0.95,rate:1.0,
+    text:"Zentrale, hier Hundestaffel. Der Hund hat die Spur vom Tatort über den Flur aufgenommen. Er hat an drei Stellen angeschlagen: am Saniraum, an einem Klassenraum und am Oberstufenbüro. Wir haben die Stellen markiert. Die Spurensicherung soll sich das ansehen. Ende."},
+  richterOk:{who:"Amtsgericht",meta:"Anruf · Richterin im Bereitschaftsdienst",voice:"f",pitch:0.9,rate:0.95,
+    text:"Amtsgericht, Bereitschaftsdienst. Ich habe Ihren Antrag gelesen. Die Begründung überzeugt mich, die Befunde sprechen gegen Herrn Petersen. Ich ordne die Untersuchung des Kaffeebechers an. Gehen Sie sorgfältig mit dem Asservat um."},
+  richterNein:{who:"Amtsgericht",meta:"Anruf · Richterin im Bereitschaftsdienst",voice:"f",pitch:0.9,rate:0.95,
+    text:"Amtsgericht, Bereitschaftsdienst. Ihren Antrag muss ich leider ablehnen. Die Begründung reicht mir nicht, oder mindestens ein Befund spricht gegen diese Person. Prüfen Sie Ihre Beweise noch einmal und stellen Sie den Antrag dann neu."},
+  treffer:{who:"DNA-Labor",meta:"Sprachnachricht · Ergebnis Asservat 7",voice:"f",pitch:1.0,rate:1.0,
+    text:"Labor hier, wir haben das Ergebnis vom Kaffeebecher. Alle sechs Banden stimmen mit der Blutspur vom Tatort überein. Auch der kurze Abschnitt aus Labor 1 ist identisch. Das ist ein Treffer."},
+  finale:{who:"Kommissarin R. Albers",meta:"Sprachnachricht · Fall abgeschlossen",voice:"f",pitch:0.95,rate:1.0,
+    text:"Starke Arbeit, Team! Als wir Herrn Petersen den genetischen Fingerabdruck gezeigt haben, hat er gestanden. Der Herbarbogen lag gut verpackt in seinem Kofferraum, er ist unbeschädigt. Ohne eure Beweiskette hätten wir ihn nicht überführt. Bereitet euch jetzt darauf vor, eure Ermittlung den anderen vorzustellen."},
+  warn5:{who:"Einsatzzentrale",meta:"Durchsage an alle Teams",voice:"f",pitch:1.0,rate:1.0,
+    text:"Durchsage an alle Ermittlungsteams: Noch fünf Minuten. Sichert eure Beweise und tragt sie im Beweisboard zusammen."},
+  ende:{who:"Einsatzzentrale",meta:"Durchsage an alle Teams",voice:"f",pitch:1.0,rate:1.0,
+    text:"Durchsage an alle Ermittlungsteams: Die Ermittlungszeit ist beendet. Bitte legt die Tablets weg und kommt zur Lagebesprechung zusammen."}
 };
 
 /* DNA – Labor 1 */
