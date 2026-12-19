@@ -104,9 +104,9 @@ function pedigree(title, nodes, couples, kids, h=330){
 function stammbaumWendt(){
   const N={
     gv:{x:220,y:60,sex:"m",aff:false,label:"Großvater"},
-    gm:{x:320,y:60,sex:"f",aff:false,label:"Großmutter",label2:"(Gentest: keine Überträgerin)"},
+    gm:{x:320,y:60,sex:"f",aff:false,label:"Großmutter"},
     va:{x:120,y:170,sex:"m",aff:true,label:"Vater"},
-    mu:{x:270,y:170,sex:"f",aff:false,label:"Mutter"},
+    mu:{x:270,y:170,sex:"f",aff:false,label:"Mutter",label2:"(Gentest: keine Überträgerin)"},
     sw:{x:150,y:280,sex:"f",aff:false,label:"Schwester"},
     to:{x:250,y:280,sex:"m",aff:"?",label:"Tobias"}
   };

@@ -164,7 +164,7 @@ const Q = {
     {id:"k6",t:"num",q:"Wie viele Chromosomen hätte eine Spermienzelle dieser Person?",a:23,ph:"Zahl"}
   ],
   obs:[
-    {id:"o1",t:"mc",q:"Kann Tobias Wendt rot-grün-sehschwach sein?",o:["Ja – er erbt es von seinem Vater.","Nein – vom Vater erhält er das Y-Chromosom, und seine Mutter ist keine Überträgerin.","Ja, mit 50 % Wahrscheinlichkeit."],a:1,fb:"Welches Gonosom gibt ein Vater an seinen Sohn weiter?"},
+    {id:"o1",t:"mc",q:"Kann Tobias Wendt rot-grün-sehschwach sein?",o:["Ja – er erbt es von seinem Vater.","Nein – vom Vater erhält er das Y-Chromosom, und seine Mutter ist laut Gentest keine Überträgerin.","Ja, mit 50 % Wahrscheinlichkeit."],a:1,fb:"Welches Gonosom gibt ein Vater an seinen Sohn weiter?"},
     {id:"o2",t:"mc",q:"Leons Mutter ist …",o:["selbst rot-grün-sehschwach.","sicher Überträgerin (Konduktorin), denn sie hat von ihrem betroffenen Vater ein X mit dem Allel erhalten.","sicher keine Überträgerin, da sie nicht betroffen ist."],a:1},
     {id:"o3",t:"mc",q:"Mit welcher Wahrscheinlichkeit ist Leon rot-grün-sehschwach (ohne weitere Infos)?",o:["0 %","25 %","50 %","100 %"],a:2,fb:"Zeichnet ein Kreuzungsschema: Mutter XᴬXᵃ × Vater XᴬY. Betrachtet nur die Söhne."},
     {id:"o4",t:"multi",q:"Wer kommt nach Zeugenaussage <b>und</b> Stammbäumen als rot-grün-sehschwacher Täter infrage?",o:susOpts,a:[2,3],fb:"Denkt auch an die Vernehmungen: Wer gibt selbst eine Rot-Grün-Sehschwäche zu, wer schließt sie aus?"}
@@ -300,17 +300,17 @@ function renderSeq(){
   const compl = {A:"T",T:"A",G:"C",C:"G"};
   const slots = Array.from({length:n},(_,i)=>{ const b=inp[i]; return `<button class="slot ${b?"base b-"+b:""} ${i===cur&&!done?"cur":""}" data-slot="${i}">${b||""}</button>`; }).join("");
   const cmpRow=(name,seq)=>`<div class="cmp"><span class="nm">${name}</span>${[...seq].map((c,i)=>`<span class="c ${c===DNA.tatort[i]?"same":"diff"}">${c}</span>`).join("")}</div>`;
-  page("seq",`${taskBox(["<b>Ergänzt</b> zum Matrizenstrang der Blutspur den komplementären Strang (Feld antippen, Base wählen).","<b>Vergleicht</b> die ergänzte Tatort-Sequenz mit den Referenzproben der Verdächtigen.","<b>Beurteilt</b> das Ergebnis."])}
+  page("seq",`${taskBox(["<b>Ergänzt</b> zum DNA-Einzelstrang aus der Blutspur den komplementären Gegenstrang (Feld antippen, Base wählen).","<b>Vergleicht</b> die ergänzte Tatort-Sequenz mit den Referenzproben der Verdächtigen.","<b>Beurteilt</b> das Ergebnis."])}
   <p class="small">Probe ①: Blut an der Glasscherbe. Leon Petersen hat keine Probe abgegeben.</p>
   <div class="dna">
-    <div class="strand"><span class="end">3'</span>${[...M].map(b=>`<span class="base b-${b}">${b}</span>`).join("")}<span class="end">5'</span></div>
+    <div class="strand"><span class="end"></span>${[...M].map(b=>`<span class="base b-${b}">${b}</span>`).join("")}<span class="end"></span></div>
     <div class="hbonds">${[...M].map(b=>`<span>${b==="G"||b==="C"?"┊┊┊":"┊┊"}</span>`).join("")}</div>
-    <div class="strand"><span class="end">5'</span>${slots}<span class="end">3'</span></div>
+    <div class="strand"><span class="end"></span>${slots}<span class="end"></span></div>
   </div>
   ${done?"":`<div class="keypad">${["A","T","G","C"].map(b=>`<button class="b-${b}" data-key="${b}">${b}</button>`).join("")}<button style="background:#777;width:auto;padding:0 14px;font-size:1rem" data-key="del">⌫</button><button class="btn primary" id="chk" style="width:auto;height:56px">Strang prüfen</button></div>`}
   ${done?`<h2>Sequenzvergleich</h2><div class="dna">${cmpRow("Tatortspur",DNA.tatort)}${DNA.refs.map(r=>cmpRow(SUS(r.id).id+" · "+SUS(r.id).name,r.seq)).join("")}<div class="cmp"><span class="nm">C · Leon Petersen</span><span class="muted small">Probe verweigert</span></div></div>
     ${qHTML("seq",Q.seq)}${successBox("seq")}`:""}
-  ${hints(["Basenpaarungsregel: <b>A</b> paart mit <b>T</b>, <b>G</b> paart mit <b>C</b>. Die Stränge verlaufen antiparallel (3'→5' gegenüber 5'→3').","Die ersten fünf Basen des Gegenstrangs lauten: <span class='mono'><b>A T G G C</b></span> …"])}
+  ${hints(["Basenpaarungsregel: <b>A</b> paart mit <b>T</b>, <b>G</b> paart mit <b>C</b>. Schreibt zu jeder Base oben die passende Partnerbase darunter.","Die ersten fünf Basen des Gegenstrangs lauten: <span class='mono'><b>A T G G C</b></span> …"])}
   ${sprinter("<b>Erläutert</b> den Weg vom Gen zum Merkmal: Wie kann ein veränderter DNA-Abschnitt dazu führen, dass jemand Rot und Grün nicht unterscheiden kann? Verwendet die Begriffe <i>Gen, Protein, Sehfarbstoff (Opsin), Zapfen</i>.")}`);
   if(!done){
     let pos=cur;
@@ -398,7 +398,7 @@ function renderAussen(){
   page("aussen",`${MODE==="vorort"?taskBox(["Immer nur <b>zwei Personen</b> eures Teams gehen los, der Rest arbeitet im Labor weiter.","Haltet eure <b>Reihenfolge</b> ein – andere Teams sind zu anderen Zeiten an den Fundorten.","Leise im Flur, Aushänge <b>nicht abnehmen</b>, nur fotografieren.","<b>Wertet</b> die Fundstücke <b>aus</b> und beantwortet die Fragen."]):taskBox(["<b>Wertet</b> die drei Asservate vom Fluchtweg des Täters <b>aus</b>.","<b>Beantwortet</b> zu jedem Asservat die Fragen."])}
   ${MODE==="vorort"?`<div class="route">${route().map((o,i)=>`<div class="stop ${S.solved[o]?"done":nextStop()===o&&outsideOpen()?"cur":arrived(o)?"done":"locked"}"><div class="n">STATION ${i+1}</div><b>${ORTE[o].ic} ${ORTE[o].name}</b><div class="small">${esc(ORTE[o].wo)}</div></div>`).join("")}</div>`:""}
   ${blocks}
-  ${hints(["<b>Blutgruppen:</b> Schreibt für jede unklare Person die möglichen Allele der Eltern auf und kombiniert sie. <b>Karyogramm:</b> Erst die Paare zählen, dann ×2, X und Y einzeln. <b>Stammbaum:</b> Ein Vater gibt seinem Sohn immer das Y-Chromosom.","<b>Blut:</b> Mutter A (AA oder A0) × Vater B (BB oder B0) → AB ist möglich. Mutter A × Vater 0 (00) → nur A oder 0. <b>Stammbaum:</b> Leons Großvater ist betroffen (XᵃY) → Leons Mutter ist sicher XᴬXᵃ."])}
+  ${hints(["<b>Blutgruppen:</b> Schreibt für jede unklare Person die möglichen Allele der Eltern auf und kombiniert sie. <b>Karyogramm:</b> Erst die Paare zählen, dann ×2, X und Y einzeln. <b>Stammbaum:</b> Ein Vater gibt seinem Sohn immer das Y-Chromosom.","<b>Blut:</b> Mutter A (AA oder A0) × Vater B (BB oder B0) → AB ist möglich. Mutter A × Vater 0 (00) → nur A oder 0. <b>Stammbaum:</b> Leons Großvater ist betroffen (XᵃY) und gibt sein X an jede Tochter → Leons Mutter ist sicher XᴬXᵃ. Leon bekommt von ihr mit je 50 % Xᴬ oder Xᵃ."])}
   ${sprinter("<b>Beschreibt</b>, wie das Karyogramm einer Person mit Trisomie 21 aussehen würde, und <b>erklärt</b>, wie es durch einen Fehler in der Meiose zu dieser Genommutation kommen kann.")}`);
   $$("[data-code]").forEach(b=>b.onclick=()=>{ const o=b.dataset.code; const v=norm($("#code-"+o).value);
     if(v===norm(ORTE[o].code)){ S.arrived[o]=Date.now(); save(); sndOk(); toast("📍 Fundort bestätigt: "+ORTE[o].name); renderAussen(); }
@@ -464,17 +464,17 @@ function renderAbschluss(){
     const mins=S.start?Math.round((F.t-S.start)/60000):null;
     page("abschluss",`<div style="text-align:center;padding:10px"><span class="stamp green" style="font-size:2rem">FALL GELÖST</span>
       <h1 style="margin-top:20px">Täter: Leon Petersen</h1><p>Team ${team().n} ${team().sym}${mins?` · Ermittlungsdauer: ${mins} Minuten`:""}</p></div>
-      ${stundenfrage()}<p><b>Eure Antwort:</b><br><i>${esc(F.antwort)}</i></p><p><b>Eure Stellungnahme zur DNA-Datenbank:</b><br><i>${esc(F.bewertung)}</i></p>
+      ${stundenfrage()}<p><b>Eure Antwort:</b><br><i>${esc(F.antwort)}</i></p><p><b>Eure Stellungnahme zur DNA-Datenbank:</b><br><i>${esc(F.bewertung||"– (im Plenum)")}</i></p>
       <p class="small muted">Haltet euch bereit, eure Beweiskette im Plenum vorzustellen.</p>`);
     return;
   }
   const A=S.ans.abschluss||{};
-  page("abschluss",`${stundenfrage()}${taskBox(["<b>Ordnet</b> jedem Beweisstück zu, was es zeigt.","<b>Benennt</b> den Täter.","<b>Beantwortet</b> die Stundenfrage in 3–4 Sätzen.","<b>Nehmt Stellung</b> zur Frage einer DNA-Datenbank für alle."])}
+  page("abschluss",`${stundenfrage()}${taskBox(["<b>Ordnet</b> jedem Beweisstück zu, was es zeigt.","<b>Benennt</b> den Täter.","<b>Beantwortet</b> die Stundenfrage in 2–3 Sätzen.","Wenn noch Zeit ist: <b>Nehmt Stellung</b> zur Frage einer DNA-Datenbank für alle (wird auch im Plenum besprochen)."])}
   <table class="std"><tr><th>Beweisstück</th><th>Was zeigt es?</th></tr>
   ${BEWEISE.map(b=>`<tr><td><b>${b.name}</b></td><td><select class="txt" data-fin="${b.id}"><option value="">– wählen –</option>${shuffled.map(f=>`<option value="${f.id}" ${A[b.id]===f.id?"selected":""}>${f.s}</option>`).join("")}</select></td></tr>`).join("")}</table>
   <h3>Täter</h3><select class="txt" id="taeter" style="max-width:360px"><option value="">– wählen –</option>${VERDAECHTIGE.map(v=>`<option value="${v.id}" ${A.taeter===v.id?"selected":""}>${v.id} · ${v.name}</option>`).join("")}</select>
   <h3>Antwort auf die Stundenfrage</h3><textarea class="txt" id="antwort" placeholder="Genetische Spuren können einen Täter überführen, indem …">${esc(A.antwort||"")}</textarea>
-  <h3>Stellungnahme: DNA-Datenbank für alle?</h3><textarea class="txt" id="bewertung" placeholder="Einerseits … andererseits … Wir halten … für …, weil …">${esc(A.bewertung||"")}</textarea>
+  <h3>Stellungnahme: DNA-Datenbank für alle? <span class="small muted">(freiwillig)</span></h3><textarea class="txt" id="bewertung" placeholder="Einerseits … andererseits … Wir halten … für …, weil …">${esc(A.bewertung||"")}</textarea>
   <div class="formul" style="margin-top:8px"><b>Fachbegriffe, die in eure Antwort gehören:</b> Gonosomen · Allel · kodominant · X-chromosomal-rezessiv · komplementär · Bandenmuster · Genort</div>
   <p><button class="btn red" id="fin">🗄️ Akte schließen</button></p><div id="finfb"></div>`);
   const store=()=>{ const a=(S.ans.abschluss=S.ans.abschluss||{}); $$("[data-fin]").forEach(s=>a[s.dataset.fin]=s.value); a.taeter=$("#taeter").value; a.antwort=$("#antwort").value; a.bewertung=$("#bewertung").value; save(); };
@@ -484,7 +484,7 @@ function renderAbschluss(){
     const fb=$("#finfb");
     if(wrong){ sndNo(); fb.innerHTML=`<div class="qbox bad">${wrong} Zuordnung(en) stimmen noch nicht (rot markiert).</div>`; return; }
     if(a.taeter!=="C"){ sndNo(); fb.innerHTML=`<div class="qbox bad">Die Beweiskette passt nicht zu dieser Person.</div>`; return; }
-    if((a.antwort||"").trim().length<120||(a.bewertung||"").trim().length<80){ sndNo(); fb.innerHTML=`<div class="qbox bad">Antwort auf die Stundenfrage und Stellungnahme sind noch zu kurz.</div>`; return; }
+    if((a.antwort||"").trim().length<60){ sndNo(); fb.innerHTML=`<div class="qbox bad">Die Antwort auf die Stundenfrage ist noch zu kurz (2–3 Sätze).</div>`; return; }
     S.final={t:Date.now(),antwort:a.antwort,bewertung:a.bewertung}; save(); sndOk(); setTimeout(sndOk,350); renderAbschluss();
   };
 }
