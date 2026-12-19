@@ -349,7 +349,7 @@ function renderGel(){
   const G=S.gel; const ready=["M","T","A","B","D"].every(x=>G.loaded.includes(x));
   const lanes=G.loaded.map(id=>{const s=GEL_SAMPLES.find(x=>x.id===id); return {label:s.label,bands:s.bands,marker:s.marker,color:s.color};});
   page("gel",`${taskBox(["<b>Ladet</b> den Marker, die Tatortprobe und alle vorhandenen Referenzproben in die Taschen des Gels (Probe antippen).","<b>Entscheidet</b>, wie das Gel gepolt sein muss, und startet die Elektrophorese.","<b>Wertet</b> das Bandenmuster <b>aus</b> und beantwortet die Fragen."])}
-  <details class="help" style="margin:6px 0"><summary class="btn sm">ℹ️ Info: Was ist ein genetischer Fingerabdruck? (eigener Text)</summary><div class="formul" style="margin-top:8px">Im Erbgut gibt es Abschnitte, in denen sich kurze Basenfolgen unterschiedlich oft wiederholen. Die Zahl der Wiederholungen ist von Mensch zu Mensch verschieden – man erbt je ein Allel von Mutter und Vater. Diese Abschnitte werden vervielfältigt und in einem Gel im elektrischen Feld aufgetrennt. DNA ist durch ihre Phosphatgruppen <b>negativ geladen</b>. Kurze Fragmente kommen durch das Gelnetz schneller voran als lange. So entsteht für jede Person ein typisches Bandenmuster.</div></details>
+  <details class="help" style="margin:6px 0" ${G.ran?"":"open"}><summary class="btn sm">ℹ️ Erklärkarte: Wie funktioniert ein genetischer Fingerabdruck? (eigener Text)</summary><div style="margin-top:8px">${gelErklaerung()}</div></details>
   <div class="gelwrap">
     <div class="samples">${GEL_SAMPLES.map(s=>`<button class="tube ${G.loaded.includes(s.id)?"loaded":""} ${s.bands?"":"no"}" data-sample="${s.id}"><span class="tb"></span><span><b>${s.label}</b><br><span class="small">${s.desc}</span></span></button>`).join("")}</div>
     <div class="gelbox"><div id="gelsvg">${gelSVG(lanes.length?lanes:[{label:"",empty:"noch leer"}], G.ran?1:0, {})}</div>
@@ -556,7 +556,7 @@ function renderDruck(){
     <div style="text-align:center"><div class="small">Fundort-Code</div><div class="codebig">${ORTE[o].code}</div></div></div>
     <div style="margin-top:4mm">${posterContent(o)}</div>
     <p class="small" style="margin-top:4mm">→ Code in der Fallakte unter „Außeneinsatz“ eingeben, Fragen dort beantworten.</p></div>`;
-  $("#app").innerHTML=`<div class="noprint wrap" style="color:#fff"><h2 class="mono">Aushänge drucken</h2><p>4 Seiten A4: drei Fundorte + Asservat 7 für das Pult. Druckdialog öffnen, „Hintergrundgrafiken“ aktivieren.${RAUM?"":" Tipp: Mit <span class='mono'>?druck&amp;raum=123</span> erscheint die Raumnummer in der App."}</p><button class="btn" onclick="print()">🖨️ Drucken</button></div>
+  $("#app").innerHTML=`<div class="noprint wrap" style="color:#fff"><h2 class="mono">Aushänge drucken</h2><p>5 Seiten A4: drei Fundorte, Asservat 7 für das Pult und eine Erklärkarte Gelelektrophorese für die Tische. Druckdialog öffnen, „Hintergrundgrafiken“ aktivieren.${RAUM?"":" Tipp: Mit <span class='mono'>?druck&amp;raum=123</span> erscheint die Raumnummer in der App."}</p><button class="btn" onclick="print()">🖨️ Drucken</button></div>
   ${pg("sani")}${pg("klasse")}${pg("obs")}
   <div class="page"><div class="pkopf"><span><b>${FALL.akte}</b> · Asservatenkammer</span><span>Pult der Lehrkraft</span></div>
     <div style="border:4px solid #111;padding:10mm;text-align:center;margin-bottom:10mm">
@@ -565,7 +565,10 @@ function renderDruck(){
       <p class="small">Aufkleber für Umschlag oder Becher</p></div>
     <div style="border-top:2px dashed #111;padding-top:8mm;text-align:center"><p class="small">✂ – – – – – Inneres Kärtchen (in den Umschlag oder unter den Becher) – – – – –</p>
       <p style="font-size:15pt">Labor-Freigabe für Asservat 7</p><div class="codebig" style="font-size:38pt">${PULT_CODE}</div>
-      <p>DNA aus Mundschleimhautzellen am Becherrand.<br>Code in der Fallakte unter „Asservat 7“ eingeben.</p></div></div>`;
+      <p>DNA aus Mundschleimhautzellen am Becherrand.<br>Code in der Fallakte unter „Asservat 7“ eingeben.</p></div></div>
+  <div class="page"><div class="pkopf"><span><b>${FALL.akte}</b> · Labor</span><span>Erklärkarte (für die Tische)</span></div>
+    <h1>⚡ Genetischer Fingerabdruck</h1><p>So funktioniert die Gelelektrophorese – in fünf Schritten.</p>${gelErklaerung()}
+    <div class="formul" style="margin-top:6mm"><b>Merke:</b> DNA ist negativ geladen und wandert zum Pluspol. Kurze Fragmente wandern weiter als lange. Ein Bandenmuster aus mehreren Genorten ist für jeden Menschen typisch (Ausnahme: eineiige Zwillinge).</div></div>`;
 }
 
 /* ---------- Lehrkraft ---------- */
@@ -582,7 +585,7 @@ function renderLehrkraft(){
   $("#app").innerHTML=`<div class="wrap"><div class="sheet"><h1>Lehrkraft-Bereich · ${FALL.akte}</h1>
   <h2>Links</h2>
   <p class="flexrow">Raum des Fundorts „Klassenraum“ (optional): <input class="txt" id="raum" style="max-width:140px" value="${esc(RAUM)}" placeholder="z. B. B204"><button class="btn sm" id="raumok">übernehmen</button></p>
-  <ul>${link(rq,"Schüler-Link vor Ort (mit Verstecken)")}${link("modus=digital","Schüler-Link digital (ohne Verstecke, z. B. Gruppe nach den Ferien)")}${link("beamer"+rq,"Beamer-Ansicht (Einstieg, Timer, Sicherung)")}${link("druck"+rq,"Aushänge drucken (4 Seiten)")}</ul>
+  <ul>${link(rq,"Schüler-Link vor Ort (mit Verstecken)")}${link("modus=digital","Schüler-Link digital (ohne Verstecke, z. B. Gruppe nach den Ferien)")}${link("beamer"+rq,"Beamer-Ansicht (Einstieg, Timer, Sicherung)")}${link("druck"+rq,"Aushänge drucken (5 Seiten)")}</ul>
   <p class="small">Zusatz <span class="mono">&amp;labor</span> blendet die Bonus-Station „DNA aus Tomaten isolieren“ ein (nur wenn aufgebaut).</p>
   <h2>Ablauf (80 min)</h2>
   <table class="std"><tr><th>Zeit</th><th>Phase</th><th>Inhalt</th></tr>
