@@ -45,11 +45,25 @@ function pickVoice(g){
   return VOICES.find(v=>re.test(v.name)&&/de-DE/i.test(v.lang)) || VOICES.find(v=>re.test(v.name)) || VOICES.find(v=>/de-DE/i.test(v.lang)) || VOICES[0] || null;
 }
 let speaking=null;
-function stopSpeak(){ if("speechSynthesis" in window) speechSynthesis.cancel(); if(speaking){ speaking.el&&speaking.el.classList.remove("playing"); const b=speaking.el&&$(".play",speaking.el); if(b){b.classList.remove("on"); b.textContent="▶";} } speaking=null; }
+let curAudio=null;
+function stopSpeak(){ if(curAudio){ curAudio.pause(); curAudio=null; } if("speechSynthesis" in window) speechSynthesis.cancel(); if(speaking){ speaking.el&&speaking.el.classList.remove("playing"); const b=speaking.el&&$(".play",speaking.el); if(b){b.classList.remove("on"); b.textContent="▶";} } speaking=null; }
 function speak(key, el){
   const a=AUDIO[key];
   if(speaking&&speaking.key===key){ stopSpeak(); return; }
   stopSpeak();
+  if(!P.has("stimme")){
+    // Aufgenommene Datei (audio/<key>.mp3) bevorzugen, sonst Vorlesestimme des Geräts
+    const au=new Audio("audio/"+key+".mp3"); curAudio=au;
+    speaking={key,el}; if(el){el.classList.add("playing"); const b=$(".play",el); b.classList.add("on"); b.textContent="■";}
+    au.onended=()=>{ if(speaking&&speaking.key===key) stopSpeak(); };
+    au.onerror=()=>{ if(curAudio===au){ curAudio=null; speaking=null; if(el){el.classList.remove("playing");} speakTTS(key,el); } };
+    au.play().catch(()=>{ if(curAudio===au){ curAudio=null; speaking=null; speakTTS(key,el);} });
+    return;
+  }
+  speakTTS(key,el);
+}
+function speakTTS(key, el){
+  const a=AUDIO[key];
   if(!("speechSynthesis" in window)){ toast("Dieses Gerät kann keine Sprachausgabe – bitte die Abschrift lesen."); return; }
   sndStatic();
   speaking={key,el}; if(el){el.classList.add("playing"); const b=$(".play",el); b.classList.add("on"); b.textContent="■";}
@@ -602,6 +616,7 @@ function renderLehrkraft(){
   <li>Aushänge (Druckansicht) an die Türen von <b>Saniraum</b>, <b>Klassenraum</b> und <b>Oberstufenbüro</b> kleben. Fundort-Codes: ${Object.values(ORTE).map(o=>`${o.name} <b>${o.code}</b>`).join(", ")}.</li>
   <li><b>Pult:</b> Seite 4 als Umschlag-Aufkleber + Code-Kärtchen; gern mit echtem (leerem) Kaffeebecher. Code <b>${PULT_CODE}</b>. Asservat erst nach erteiltem Beschluss in der App herausgeben (Tablet zeigen lassen).</li>
   <li><b>Gruppe ohne Verstecke:</b> Digital-Link verwenden. Die Aushänge erscheinen dann als „Asservat-Scans“ in der App, Asservat 7 öffnet nach dem Beschluss automatisch.</li></ul>
+  <h2>Sprachnachrichten</h2><p class="small">Die Nachrichten liegen als MP3 im Ordner <span class="mono">audio/</span> (erzeugt mit der freien Sprachsynthese Piper, Stimmen „Thorsten“, „Kerstin“, „Eva K“, „Ramona“, „Karlsson“; Telefon- bzw. Raumklang nachbearbeitet). Eigene Aufnahmen (z. B. von Kolleginnen und Kollegen) einfach unter demselben Dateinamen ersetzen: ${Object.keys(AUDIO).map(k=>k+".mp3").join(", ")}. Mit <span class="mono">?stimme=ipad</span> wird stattdessen die Vorlesestimme des Geräts benutzt.</p>
   <h2>Lösungen</h2>
   <p><b>Täter: C · Leon Petersen.</b> Beweiskette: Karyogramm 46,XY → Mann (Brandt raus). Blutgruppe AB → nur Brandt oder Petersen möglich (Wendt 0; Hoffmann: Eltern A × 0). Zeugen: Täter rot-grün-sehschwach (X-chrom.-rezessiv); Stammbaum: Wendt nein (Y vom Vater, Mutter keine Überträgerin), Petersen 50 % (Mutter Konduktorin), Hoffmann ja. Labor 1: kurzer Abschnitt identisch mit Wendt (Fehlvorstellung „ein Treffer = Täter“). Labor 2: keine freiwillige Probe passt, Wendt entlastet. Asservat 7: Petersen in allen Banden identisch.</p>
   <h3>Zeugen</h3>${sol("zeugen")}<h3>Labor 1</h3><p>Gegenstrang: <span class="mono">5'-${DNA.tatort}-3'</span></p>${sol("seq")}<h3>Labor 2</h3><p>Polung: Pluspol unten (DNA negativ).</p>${sol("gel")}
