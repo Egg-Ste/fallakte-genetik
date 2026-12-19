@@ -23,9 +23,13 @@ function tatortSkizze(){
   <path d="M215 120 L245 160 L230 130 L275 170 L260 125 L300 165" stroke="#1f5fa8" stroke-width="1.5" fill="none"/>
   <g fill="#9fd4f0" stroke="#1f5fa8"><path d="M240 200 l12 -6 l-3 12z"/><path d="M270 214 l10 4 l-8 6z"/><path d="M222 220 l7 -9 l5 10z"/></g>
   <g fill="#b3261e"><circle cx="262" cy="232" r="5"/><circle cx="290" cy="250" r="4"/><circle cx="318" cy="268" r="4"/><circle cx="345" cy="280" r="3"/></g>
-  <text x="200" y="250" font-size="12" fill="#b3261e" font-weight="700">① Blut an Scherbe</text>
-  <path d="M175 205 q10 -16 22 -4 q8 10 18 -2" stroke="#3b2a1a" stroke-width="2" fill="none"/><circle cx="215" cy="199" r="2.5" fill="#3b2a1a"/>
-  <text x="160" y="228" font-size="12" fill="#3b2a1a" font-weight="700">② Haar mit Wurzel</text>
+  <text x="236" y="262" font-size="11" fill="#b3261e" font-weight="700">① Blut an Scherbe</text>
+  <path d="M312 140 q14 -20 26 -4 q10 14 22 -4 q8 -10 14 0" stroke="#3b2a1a" stroke-width="2" fill="none"/><circle cx="374" cy="136" r="2.5" fill="#3b2a1a"/>
+  <text x="372" y="160" font-size="11" fill="#3b2a1a" font-weight="700" text-anchor="end">② langes Haar</text>
+  <path d="M160 215 q6 -8 14 -2" stroke="#3b2a1a" stroke-width="2" fill="none"/>
+  <text x="150" y="236" font-size="11" fill="#3b2a1a" font-weight="700">③ kurzes Haar</text>
+  <g transform="translate(200 186)" stroke="#6b4e2e" fill="none" stroke-width="1"><ellipse rx="9" ry="12"/><ellipse rx="6" ry="9"/><ellipse rx="3" ry="5"/></g>
+  <text x="150" y="200" font-size="11" fill="#6b4e2e" font-weight="700">④ Fingerabdruck</text>
   <rect x="372" y="250" width="16" height="44" fill="#fffdf6"/><path d="M380 250 a40 40 0 0 1 40 40" stroke="#333" fill="none" stroke-dasharray="4 3"/>
   <text x="340" y="318" font-size="12" fill="#333">Tür</text>
   <rect x="400" y="20" width="220" height="290" fill="#f1ede3" stroke="#999"/>
@@ -46,25 +50,28 @@ function tatortSkizze(){
 const KARYO_LEN = [249,243,198,191,182,171,159,146,141,135,135,133,114,107,102,90,83,80,59,64,47,51];
 const KARYO_CEN = [.48,.39,.46,.27,.27,.36,.38,.31,.33,.30,.40,.27,.15,.15,.15,.40,.30,.30,.46,.45,.30,.32];
 function rng(seed){let s=seed%2147483647; if(s<=0)s+=2147483646; return ()=> (s=s*16807%2147483647)/2147483647;}
+let CPN=0;
 function chromosome(x,y,lenMb,cen,seed,scale){
+  const cid="cp"+(++CPN);
   const h=lenMb*scale, w=7, gap=1.5, cy=y+h*cen, r=rng(seed);
   let bands="";
   let pos=3; while(pos<h-4){ const bh=2+r()*5; if(r()>.45 && Math.abs(y+pos-cy)>4) bands+=`<rect x="${x}" y="${y+pos}" width="${2*w+gap}" height="${bh}" fill="#3d3d3d" opacity="${.45+r()*.45}"/>`; pos+=bh+2+r()*6; }
   const arm=(xx)=>`<rect x="${xx}" y="${y}" width="${w}" height="${cy-y-1.5}" rx="3.5" fill="#d9d4ca" stroke="#555" stroke-width=".8"/><rect x="${xx}" y="${cy+1.5}" width="${w}" height="${y+h-cy-1.5}" rx="3.5" fill="#d9d4ca" stroke="#555" stroke-width=".8"/>`;
-  return `<g>${arm(x)}${arm(x+w+gap)}<clipPath id="cp${seed}"><rect x="${x}" y="${y}" width="${2*w+gap}" height="${h}" rx="3.5"/></clipPath><g clip-path="url(#cp${seed})">${bands}</g><ellipse cx="${x+w+gap/2}" cy="${cy}" rx="${w+1}" ry="2.2" fill="#555"/></g>`;
+  return `<g>${arm(x)}${arm(x+w+gap)}<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${2*w+gap}" height="${h}" rx="3.5"/></clipPath><g clip-path="url(#${cid})">${bands}</g><ellipse cx="${x+w+gap/2}" cy="${cy}" rx="${w+1}" ry="2.2" fill="#555"/></g>`;
 }
-function karyogramm(){
+function karyogramm(sex="XY"){
   const rows=[[1,2,3,4,5],[6,7,8,9,10,11,12],[13,14,15,16,17,18],[19,20,21,22,"X","Y"]];
   const scale=.5, W=760; let out="", y=20;
   rows.forEach((row,ri)=>{
     const maxLen=Math.max(...row.map(c=>c==="X"?156:c==="Y"?57:KARYO_LEN[c-1]));
     const colW=W/row.length;
-    row.forEach((c,ci)=>{
+    row.forEach((c0,ci)=>{ let c=c0;
       const cx=ci*colW+colW/2;
+      if(c==="Y" && sex==="XX") c="X";
       if(c==="X"||c==="Y"){
         const len=c==="X"?156:57, cen=c==="X"?.40:.30, yy=y+maxLen*scale-len*scale;
         const xx = c==="X"? cx-8: cx-8;
-        out+=chromosome(xx,yy,len,cen,900+(c==="X"?1:2),scale);
+        out+=chromosome(xx,yy,len,cen,900+(c0==="X"?1:2)+(sex==="XX"?10:0),scale);
         out+=`<text x="${cx}" y="${y+maxLen*scale+16}" text-anchor="middle" font-size="13" font-weight="700">${c}</text>`;
       } else {
         const len=KARYO_LEN[c-1], cen=KARYO_CEN[c-1], yy=y+maxLen*scale-len*scale;
@@ -74,7 +81,7 @@ function karyogramm(){
     });
     y+=maxLen*scale+40;
   });
-  return `<svg viewBox="0 0 ${W} ${y}" role="img" aria-label="Karyogramm aus der Haarwurzel"><rect width="${W}" height="${y}" fill="#fff"/>${out}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${y}" role="img" aria-label="Karyogramm"><rect width="${W}" height="${y}" fill="#fff"/>${out}</svg>`;
 }
 
 /* Stammbäume Rot-Grün-Sehschwäche */
@@ -123,6 +130,17 @@ function stammbaumPetersen(){
     sw:{x:310,y:280,sex:"f",aff:false,label:"Schwester"}
   };
   return pedigree("Familie Petersen",N,[["gv","gm"],["va","mu"]],[["gv","gm",["mu"]],["va","mu",["br","le","sw"]]]);
+}
+function stammbaumHoffmann(){
+  const N={
+    gv:{x:220,y:60,sex:"m",aff:true,label:"Großvater"},
+    gm:{x:320,y:60,sex:"f",aff:false,label:"Großmutter"},
+    va:{x:110,y:170,sex:"m",aff:false,label:"Vater"},
+    mu:{x:270,y:170,sex:"f",aff:true,label:"Mutter"},
+    mi:{x:150,y:280,sex:"m",aff:"?",label:"Mika"},
+    sw:{x:250,y:280,sex:"f",aff:false,label:"Schwester"}
+  };
+  return pedigree("Familie Hoffmann",N,[["gv","gm"],["va","mu"]],[["gv","gm",["mu"]],["va","mu",["mi","sw"]]]);
 }
 function legendeStammbaum(){
   return `<div class="small flexrow" style="gap:16px">
@@ -194,3 +212,18 @@ function gelErklaerung(){
     ${step(5,"Muster vergleichen",s5,"Jede Bande ist eine Stückchenlänge. Gleiche Höhe = gleiche Länge. Nur wenn <b>alle</b> Banden übereinstimmen, stammt die DNA vermutlich von derselben Person. (Hier passt X, Y nicht.)")}
   </div>`;
 }
+
+/* Fingerabdrücke (stilisiert): Schleifenmuster mit markierten Merkmalen */
+function fingerprint(label, feats, seed=1){
+  let paths="";
+  // Kern: ineinanderliegende Schleifen (nach unten offen)
+  for(let i=0;i<11;i++){ const w=5+i*6.5, cx=86, top=62;
+    paths+=`<path d="M${cx-w} 240 L${cx-w} ${top+w} A${w} ${w} 0 0 1 ${cx+w} ${top+w} L${cx+w} 240" stroke="#333" stroke-width="2.4" fill="none"/>`; }
+  // äußere Bögen
+  for(let i=0;i<6;i++){ const y=22+i*7; paths+=`<path d="M0 ${y+60} C30 ${y-14}, 140 ${y-14}, 175 ${y+60}" stroke="#333" stroke-width="2.4" fill="none"/>`; }
+  const fs=feats.map((f,i)=>`<circle cx="${f.x}" cy="${f.y}" r="9" fill="rgba(255,255,255,.55)" stroke="#d62828" stroke-width="3"/><text x="${f.x}" y="${f.y+4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#d62828">${i+1}</text>`).join("");
+  return `<svg viewBox="0 0 170 230" role="img" aria-label="Fingerabdruck ${label}"><defs><clipPath id="fp${label}"><ellipse cx="85" cy="118" rx="72" ry="100"/></clipPath></defs><rect width="170" height="230" fill="#fff"/><g clip-path="url(#fp${label})">${paths}</g><ellipse cx="85" cy="118" rx="72" ry="100" fill="none" stroke="#bbb"/>${fs}</svg>
+  <div class="small" style="text-align:left">${feats.map((f,i)=>`<b style="color:#d62828">${i+1}</b> ${f.t} (${f.pos})`).join("<br>")}</div>`;
+}
+const FP_LEON=[{x:54,y:100,t:"Gabelung",pos:"links oben"},{x:118,y:150,t:"Linienende",pos:"rechts Mitte"},{x:73,y:188,t:"Insel",pos:"links unten"}];
+const FP_LARS=[{x:114,y:96,t:"Gabelung",pos:"rechts oben"},{x:60,y:146,t:"Insel",pos:"links Mitte"},{x:105,y:190,t:"Linienende",pos:"rechts unten"}];
